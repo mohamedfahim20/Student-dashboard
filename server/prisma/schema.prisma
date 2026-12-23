@@ -1,0 +1,59 @@
+generator client {
+  provider = "prisma-client"
+  output   = "../src/generated/prisma"
+}
+
+datasource db {
+  provider = "sqlite"
+}
+
+enum StudentStatus {
+  Active
+  Inactive
+}
+
+enum AttendanceStatus {
+  Present
+  Absent
+  Late
+}
+
+model Student {
+  id         String       @id @default(cuid())
+  studentId  String       @unique
+  name       String
+  email      String       @unique
+  program    String
+  joined     DateTime     @default(now())
+  status     StudentStatus @default(Active)
+  initials   String
+  color      String
+  attendance Attendance[]
+  createdAt  DateTime     @default(now())
+  updatedAt  DateTime     @updatedAt
+}
+
+model Course {
+  id         String       @id @default(cuid())
+  code       String       @unique
+  name       String
+  program    String
+  attendance Attendance[]
+  createdAt  DateTime     @default(now())
+  updatedAt  DateTime     @updatedAt
+}
+
+model Attendance {
+  id              String           @id @default(cuid())
+  studentRecordId String
+  courseId        String
+  date            DateTime
+  status          AttendanceStatus @default(Present)
+  student         Student          @relation(fields: [studentRecordId], references: [id], onDelete: Cascade)
+  course          Course           @relation(fields: [courseId], references: [id], onDelete: Cascade)
+  createdAt       DateTime         @default(now())
+  updatedAt       DateTime         @updatedAt
+
+  @@unique([studentRecordId, courseId, date])
+  @@index([date])
+}
